@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Собеседование №{{ interview_id }}</h2>
+<div id="questions"></div>
+<button onclick="finish()">Завершить</button>
+<script>
+  const ID = {{ interview_id }};
+  async function load() {
+    const d = await api("GET", "/api/interviews/" + ID);
+    if (d.status == "finished") { location = "/report/" + ID; return; }
+    questions.innerHTML = d.questions.map((q, n) =>
+      `<div class="card"><b>${n + 1}. ${q.text}</b><br>` +
+      q.options.map((o, i) =>
+        `<label><input type="radio" name="q${q.question_id}" ${q.chosen === i ? "checked" : ""}
+          onchange="save(${q.question_id}, ${i})"> ${o}</label><br>`).join("") + `</div>`).join("");
+  }
+  async function save(qid, i) { await api("POST", `/api/interviews/${ID}/answer`, {question_id: qid, chosen: i}); }
+  async function finish() {
+    await api("POST", `/api/interviews/${ID}/finish`);
+    location = "/report/" + ID;
+  }
+  load();
+</script>
+{% endblock %}

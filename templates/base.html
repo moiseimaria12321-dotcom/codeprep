@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>CodePrep</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 12px; }
+    nav { border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 16px; }
+    nav a { margin-right: 14px; }
+    pre { background: #f3f3f3; padding: 10px; overflow-x: auto; }
+    .card { border: 1px solid #ccc; padding: 10px; margin: 8px 0; border-radius: 4px; }
+    .ok { color: green; } .bad { color: crimson; }
+    input, select { padding: 5px; margin: 3px 0; }
+    button { padding: 6px 12px; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid #ccc; padding: 4px; text-align: left; }
+  </style>
+  <script>
+    // Общая функция: все кнопки на сайте вызывают те же методы API, что и Swagger
+    async function api(method, url, body) {
+      const r = await fetch(url, {method, headers: {"Content-Type": "application/json"},
+                                  body: body ? JSON.stringify(body) : undefined});
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) { alert(data.detail || "Ошибка"); throw new Error(data.detail); }
+      return data;
+    }
+    async function logout() { await api("POST", "/api/logout"); location = "/login"; }
+  </script>
+</head>
+<body>
+  <nav>
+    <b>CodePrep</b> &nbsp;
+    {% if user %}
+      <a href="/">Обучение</a>
+      <a href="/interview">Собеседование</a>
+      {% if user.role == "admin" %}<a href="/admin">Банк вопросов</a>{% endif %}
+      <a href="/docs">Swagger</a>
+      <span style="float:right">{{ user.name }} · <a href="#" onclick="logout()">Выйти</a></span>
+    {% endif %}
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Регистрация</h2>
+<input id="uname" placeholder="Имя"><br>
+<input id="email" placeholder="Email"><br>
+<input id="password" type="password" placeholder="Пароль (от 6 символов)"><br>
+<button onclick="reg()">Зарегистрироваться</button>
+<p><a href="/login">Уже есть аккаунт</a></p>
+<script>
+  async function reg() {
+    await api("POST", "/api/register", {name: uname.value, email: email.value, password: password.value});
+    alert("Готово, теперь войдите");
+    location = "/login";
+  }
+</script>
+{% endblock %}

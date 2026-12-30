@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Пробное собеседование</h2>
+<p>5 случайных вопросов из банка. Результат виден после завершения.</p>
+<select id="level">
+  <option value="junior">Junior</option>
+  <option value="middle">Middle (после 80% уроков)</option>
+</select>
+<button onclick="start()">Начать</button>
+<h3>История</h3>
+<div id="hist"></div>
+<script>
+  async function start() {
+    const d = await api("POST", "/api/interviews", {level: level.value});
+    location = "/interview/" + d.id;
+  }
+  async function load() {
+    const rows = await api("GET", "/api/interviews");
+    hist.innerHTML = rows.length ? rows.map(r =>
+      `<div class="card">№${r.id}, ${r.level}, ` +
+      (r.status == "finished" ? `<a href="/report/${r.id}">${r.score} из ${r.max_score}</a>`
+                              : `<a href="/interview/${r.id}">не завершено — продолжить</a>`) + `</div>`
+    ).join("") : "Пока нет собеседований";
+  }
+  load();
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ lesson.title }}</h2>
+{{ lesson.content | safe }}
+<p>
+  <button onclick="mark('POST')">Урок пройден</button>
+  <button onclick="mark('DELETE')">Снять отметку</button>
+  <span id="msg"></span>
+</p>
+<a href="/">← к списку уроков</a>
+<script>
+  async function mark(method) {
+    const d = await api(method, "/api/lessons/{{ lesson.id }}/complete");
+    msg.textContent = "Прогресс по курсу: " + d.percent + "%";
+  }
+</script>
+{% endblock %}

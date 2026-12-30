@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Курс: Python для начинающих</h2>
+<p>Пройдено: <b id="percent">0</b>% (Middle на собеседовании открывается после 80%)</p>
+<div id="list"></div>
+<script>
+  async function load() {
+    const d = await api("GET", "/api/lessons");
+    percent.textContent = d.percent;
+    list.innerHTML = d.lessons.map(l =>
+      `<div class="card">${l.done ? "✅" : "⬜"} <a href="/lesson/${l.id}">${l.title}</a>
+       <small>(тема: ${l.topic})</small></div>`).join("");
+  }
+  load();
+</script>
+{% endblock %}

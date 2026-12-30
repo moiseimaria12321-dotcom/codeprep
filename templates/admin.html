@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Банк вопросов</h2>
+<div class="card">
+  <b>Новый вопрос</b><br>
+  <input id="text" size="60" placeholder="Текст вопроса"><br>
+  <input id="options" size="60" placeholder="Варианты через ;  (например: int; float; str)"><br>
+  <input id="correct" type="number" min="1" placeholder="№ верного (с 1)">
+  <input id="topic" placeholder="Тема">
+  <select id="level"><option>junior</option><option>middle</option></select><br>
+  <input id="explanation" size="60" placeholder="Пояснение"><br>
+  <button onclick="add()">Добавить</button>
+</div>
+<table id="table"></table>
+<script>
+  async function load() {
+    const qs = await api("GET", "/api/questions");
+    table.innerHTML = "<tr><th>ID</th><th>Вопрос</th><th>Тема</th><th>Уровень</th><th>Статус</th><th></th></tr>" +
+      qs.map(q => `<tr><td>${q.id}</td><td>${q.text}</td><td>${q.topic}</td><td>${q.level}</td><td>${q.status}</td>
+        <td><button onclick="setStatus(${q.id}, '${q.status == "active" ? "archived" : "active"}')">
+              ${q.status == "active" ? "В архив" : "Вернуть"}</button>
+            <button onclick="del(${q.id})">Удалить</button></td></tr>`).join("");
+  }
+  async function add() {
+    await api("POST", "/api/questions", {
+      text: text.value, options: options.value.split(";").map(s => s.trim()),
+      correct: Number(correct.value) - 1, topic: topic.value, level: level.value,
+      explanation: explanation.value});
+    load();
+  }
+  async function setStatus(id, status) { await api("PATCH", "/api/questions/" + id, {status}); load(); }
+  async function del(id) { if (confirm("Удалить вопрос?")) { await api("DELETE", "/api/questions/" + id); load(); } }
+  load();
+</script>
+{% endblock %}

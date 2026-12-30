@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Отчёт по собеседованию №{{ interview_id }}</h2>
+<h3 id="score"></h3>
+<h3>По темам</h3>
+<div id="topics"></div>
+<div id="rec"></div>
+<h3>Ответы</h3>
+<div id="items"></div>
+<script>
+  async function load() {
+    const d = await api("GET", "/api/interviews/{{ interview_id }}/report");
+    score.textContent = `Результат: ${d.score} из ${d.max_score}`;
+    topics.innerHTML = d.topics.map(t =>
+      `<div>${t.topic}: <b class="${t.percent < 60 ? "bad" : "ok"}">${t.percent}%</b></div>`).join("");
+    if (d.recommend.length)
+      rec.innerHTML = "<h3>Что повторить</h3>" +
+        d.recommend.map(l => `<div><a href="/lesson/${l.id}">${l.title}</a></div>`).join("");
+    items.innerHTML = d.items.map(i =>
+      `<div class="card"><b>${i.text}</b><br>
+       Ваш ответ: ${i.chosen === null ? "—" : i.options[i.chosen]}
+       <span class="${i.is_correct ? "ok" : "bad"}">${i.is_correct ? "верно" : "неверно"}</span><br>
+       Правильный: ${i.options[i.correct]}<br><small>${i.explanation}</small></div>`).join("");
+  }
+  load();
+</script>
+{% endblock %}
